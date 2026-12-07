@@ -13,7 +13,7 @@ def fetch_books(search_type, search_text):
         response = requests.get(API_URL, params=params, timeout=10)
         response.raise_for_status()
         data = response.json()
-        return data["docs"]
+        return data.get("docs", [])
     except requests.exceptions.RequestException as e:
         print(f"Error: could not fetch data. {e}")
         return []
@@ -25,10 +25,10 @@ def clean_books(data):
     for book in data:
         authors = book.get("author_name", [])
         cleaned.append({
-            "title": book.get("title"),
+            "title": book.get("title") or "Untitled",
             "author": ", ".join(authors),
-            "first published in": book.get("first_publish_year"),
-            "book length": book.get("number_of_pages_median")
+            "first_published": book.get("first_publish_year"),
+            "book_length": book.get("number_of_pages_median")
         })
     return cleaned    
 
@@ -37,10 +37,10 @@ def show_books(results):
     """Print results to the terminal in a readable format."""
     print(f'\n{"Title":<30}   {"Author":<26}   {"First Published":<16}   {"Book Length":<16}')
     print("_" * 93)
-    sorted_books = sorted(results, key=lambda book: book["book length"] or 0, reverse=True)
-    for book in sorted_books[:30]:
-        year = book['first published in'] or 'Unknown'
-        pages = book['book length'] or 'Unknown'
+    sorted_books = sorted(results, key=lambda book: book["book_length"] or 0, reverse=True)
+    for book in sorted_books:
+        year = book['first_published'] or 'Unknown'
+        pages = book['book_length'] or 'Unknown'
         print(f"{book['title']:<30.30}   {book['author']:<26.26}   {year:<16}   {pages:<16}")
 
 
@@ -51,7 +51,7 @@ def main():
         print('1. Search by title')
         print('2. Search by author')
         print('3. Exit')
-        choice = input('Choose an option (1-3) ').strip()
+        choice = input('Choose an option (1-3): ').strip()
 
         if choice == '1':
             search_type = 'title'
@@ -63,7 +63,10 @@ def main():
             print('Invalid choice. Please try again.')
             continue
 
-        search_text = input('Search for: ').strip()   
+        search_text = input('Search for: ').strip()
+        if not search_text:
+            print('Please enter something to search for. ')   
+            continue 
             
 
         raw = fetch_books(search_type, search_text)
