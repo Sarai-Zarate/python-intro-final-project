@@ -1,6 +1,6 @@
 import requests
 
-API_URL = "https://openlibrary.org/search.json"  # Replace with your chosen API endpoint
+API_URL = "https://openlibrary.org/search.json"  
 
 
 
@@ -21,22 +21,60 @@ def fetch_books(search_type, search_text):
 
 def clean_books(data):
     """Extract and transform the fields you need. Returns a list of dictionaries."""
-    pass
+    cleaned = []
+    for book in data:
+        authors = book.get("author_name", [])
+        cleaned.append({
+            "title": book.get("title"),
+            "author": ", ".join(authors),
+            "first published in": book.get("first_publish_year"),
+            "book length": book.get("number_of_pages_median")
+        })
+    return cleaned    
 
 
 def show_books(results):
     """Print results to the terminal in a readable format."""
-    pass
+    print(f'\n{"Title":<30}   {"Author":<26}   {"First Published":<16}   {"Book Length":<16}')
+    print("_" * 93)
+    sorted_books = sorted(results, key=lambda book: book["book length"] or 0, reverse=True)
+    for book in sorted_books[:30]:
+        year = book['first published in'] or 'Unknown'
+        pages = book['book length'] or 'Unknown'
+        print(f"{book['title']:<30.30}   {book['author']:<26.26}   {year:<16}   {pages:<16}")
 
 
 def main():
-    data = fetch_books("author", "tolkien")
-    print(len(data))
-    if not data:
-        return
+    while True:
+        print()
+        print('==== Open Library Search ====')
+        print('1. Search by title')
+        print('2. Search by author')
+        print('3. Exit')
+        choice = input('Choose an option (1-3) ').strip()
 
-    records = clean_books(data)
-    show_books(records)
+        if choice == '1':
+            search_type = 'title'
+        elif choice == '2':
+            search_type = 'author'
+        elif choice == '3':
+            break
+        else:
+            print('Invalid choice. Please try again.')
+            continue
+
+        search_text = input('Search for: ').strip()   
+            
+
+        raw = fetch_books(search_type, search_text)
+        if not raw:
+            print("No books found")
+            continue
+
+    
+
+        records = clean_books(raw)
+        show_books(records)
 
 
 if __name__ == "__main__":

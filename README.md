@@ -1,16 +1,16 @@
-# [Project Title]
+ # Open Library Book Search
 
-A brief one- or two-sentence description of what this program does.
+Search a library of books by title or author to return title, author, first year published, and number of pages. It is sorted from greatest
+number of pages to smallest number of pages.
 
 ## API
-
-This project uses the [API Name](https://api-url-here.com) API.
+This project uses the [Open Library Search](https://openlibrary.org/developers/api)
 
 ## Installation
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/your-username/python-intro-final-project.git
+   git clone https://github.com/Sarai-Zarate/python-intro-final-project
    cd python-intro-final-project
    ```
 
@@ -32,11 +32,14 @@ This project uses the [API Name](https://api-url-here.com) API.
 python main.py
 ```
 
-Describe what happens when the program runs — what prompt(s) appear and what the user can do.
+User has three options, 1)search by title, 2)search by author, 3)quit. When user selects either 1 or 2, they are prompted
+to type the title or author. A result of up to 30 books will populate.
 
 ## CLI Interactions
 
-Describe each interaction your CLI supports. For example:
+- **Search by book title** — type part of a title or in full to get the top 30 best matches.
+- **Search by author** — type an author's name to see a list of that author's books.
+- **Sorted books**  — the list of books reports the longest books first. Books with page numbers unknown appear last with the word Unknown
 
-- **Filter by region** — enter a region name to see all matching records
-- **Look up by name** — enter a name to see details for one specific record
+# Extension track
+Data pipeline. Export the cleaned data to a well-structured CSV using csv.DictWriter
