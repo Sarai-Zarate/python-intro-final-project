@@ -1,36 +1,83 @@
 import requests
 
-API_URL = "https://your-api-url-here.com"  # Replace with your chosen API endpoint
+API_URL = "https://openlibrary.org/search.json"  
 
 
-def fetch_data():
-    """Fetch data from the API. Returns the raw JSON response, or an empty list on failure."""
+
+def fetch_books(search_type, search_text):
+    """Fetch books from Open Library. Returns a list of book dicts, or an empty list on failure."""
+    params = {"fields": "title,author_name,first_publish_year,number_of_pages_median","limit":30}
+    params[search_type] = search_text
+   
     try:
-        response = requests.get(API_URL)
+        response = requests.get(API_URL, params=params, timeout=10)
         response.raise_for_status()
-        return response.json()
+        data = response.json()
+        return data.get("docs", [])
     except requests.exceptions.RequestException as e:
         print(f"Error: could not fetch data. {e}")
         return []
 
 
-def process_data(data):
+def clean_books(data):
     """Extract and transform the fields you need. Returns a list of dictionaries."""
-    pass
+    cleaned = []
+    for book in data:
+        authors = book.get("author_name", [])
+        cleaned.append({
+            "title": book.get("title") or "Untitled",
+            "author": ", ".join(authors),
+            "first_published": book.get("first_publish_year"),
+            "book_length": book.get("number_of_pages_median")
+        })
+    return cleaned    
 
 
-def display_results(results):
+def show_books(results):
     """Print results to the terminal in a readable format."""
-    pass
+    print(f'\n{"Title":<30}   {"Author":<26}   {"First Published":<16}   {"Book Length":<16}')
+    print("_" * 93)
+    sorted_books = sorted(results, key=lambda book: book["book_length"] or 0, reverse=True)
+    for book in sorted_books:
+        year = book['first_published'] or 'Unknown'
+        pages = book['book_length'] or 'Unknown'
+        print(f"{book['title']:<30.30}   {book['author']:<26.26}   {year:<16}   {pages:<16}")
 
 
 def main():
-    data = fetch_data()
-    if not data:
-        return
+    while True:
+        print()
+        print('==== Open Library Search ====')
+        print('1. Search by title')
+        print('2. Search by author')
+        print('3. Exit')
+        choice = input('Choose an option (1-3): ').strip()
 
-    records = process_data(data)
-    display_results(records)
+        if choice == '1':
+            search_type = 'title'
+        elif choice == '2':
+            search_type = 'author'
+        elif choice == '3':
+            break
+        else:
+            print('Invalid choice. Please try again.')
+            continue
+
+        search_text = input('Search for: ').strip()
+        if not search_text:
+            print('Please enter something to search for. ')   
+            continue 
+            
+
+        raw = fetch_books(search_type, search_text)
+        if not raw:
+            print("No books found")
+            continue
+
+    
+
+        records = clean_books(raw)
+        show_books(records)
 
 
 if __name__ == "__main__":
