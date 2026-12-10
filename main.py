@@ -1,4 +1,5 @@
 import requests
+import csv
 
 API_URL = "https://openlibrary.org/search.json"  
 
@@ -42,6 +43,15 @@ def show_books(results):
         year = book['first_published'] or 'Unknown'
         pages = book['book_length'] or 'Unknown'
         print(f"{book['title']:<30.30}   {book['author']:<26.26}   {year:<16}   {pages:<16}")
+
+
+def export_to_csv(records, filename):
+
+
+    with open(filename, 'w', newline='', encoding='utf-8') as file:
+        writer = csv.DictWriter(file, fieldnames=['title', 'author','first_published','book_length'])
+        writer.writeheader()
+        writer.writerows(records)
 
 
 def main():
