@@ -3,8 +3,6 @@ import csv
 
 API_URL = "https://openlibrary.org/search.json"  
 
-
-
 def fetch_books(search_type, search_text):
     """Fetch books from Open Library. Returns a list of book dicts, or an empty list on failure."""
     params = {"fields": "title,author_name,first_publish_year,number_of_pages_median","limit":30}
@@ -44,10 +42,21 @@ def show_books(results):
         pages = book['book_length'] or 'Unknown'
         print(f"{book['title']:<30.30}   {book['author']:<26.26}   {year:<16}   {pages:<16}")
 
+def prepare_for_export(records):
+    '''Return a new list with missing values replaced with Unknown'''
+    prepared = []
+    for record in records:
+        new_record = {}
+        for key, value in record.items():
+            if value is None or value == "":
+                new_record[key] = "Unknown"
+            else:
+                new_record[key] = value
+        prepared.append(new_record)
+    return prepared
 
 def export_to_csv(records, filename):
-
-
+    '''Write a list of book dictionaries to a CSV file'''
     with open(filename, 'w', newline='', encoding='utf-8') as file:
         writer = csv.DictWriter(file, fieldnames=['title', 'author','first_published','book_length'])
         writer.writeheader()
